@@ -36,7 +36,7 @@ jobs:
               ALLOWED_PATH="services/ingress_gateway/crypto/verifier.py"
               ;;
             "cybernova324-commits")
-              ALLOWED_PATH="services/ingress_gateway/filters/kinematics.py"
+              ALLOWED_PATH="services/ingress_gateway/filters/replay_guard.py"
               ;;
             "maazkhot")
               ALLOWED_PATH="services/adversary_harness/mitm_proxy.py"

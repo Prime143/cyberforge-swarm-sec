@@ -26,9 +26,9 @@
 | :--- | :--- |
 | `@Kaif2470` | `infra/docker/Dockerfile.gateway` |
 | `@NadirMurudkar` | `services/ingress_gateway/crypto/verifier.py` |
-| `@cybernova324-commits` | `services/ingress_gateway/filters/kinematics.py` |
+| Seat 03 (`@Prime143` interim) | `services/ingress_gateway/filters/kinematics.py` |
 | `@MaazKhot` | `services/adversary_harness/mitm_proxy.py` |
-| Seat 05 (`@Prime143` interim) | `services/ingress_gateway/filters/replay_guard.py` |
+| `@cybernova324-commits` | `services/ingress_gateway/filters/replay_guard.py` |
 | `@Prime143` (Lead Architect) | Full repository oversight (Lead bypass) |
 
 - **CI Enforcement:** `.github/workflows/path-guard.yml` automatically fails any Pull Request that touches even one file outside the contributor's assigned target path. If a required change appears to touch another file or `/contracts/`, STOP and report the dependency to the Lead Architect (`@Prime143`).

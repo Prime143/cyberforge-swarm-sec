@@ -15,8 +15,8 @@
 # 3. Assigned DO-326A candidate module paths
 /infra/docker/Dockerfile.gateway                @Kaif2470
 /services/ingress_gateway/crypto/verifier.py    @NadirMurudkar
-/services/ingress_gateway/filters/kinematics.py @cybernova324-commits
+/services/ingress_gateway/filters/replay_guard.py @cybernova324-commits
 /services/adversary_harness/mitm_proxy.py       @MaazKhot
 
-# Temporary Lead ownership until Seat 05 handle is provisioned
-/services/ingress_gateway/filters/replay_guard.py @Prime143
+# Temporary Lead ownership until Seat 03 (Tejal Puthran) handle is provisioned
+/services/ingress_gateway/filters/kinematics.py @Prime143
