@@ -1,0 +1,15 @@
+# CyberForge Swarm-Sec Core & Verification Dependencies (Python 3.11)
+# Locked per DO-326A governance: candidates may not add dependencies without Lead approval.
+
+# Frozen schema contracts & telemetry validation
+pydantic>=2.6.0,<3.0.0
+
+# Ed25519 asymmetric cryptography & memory-safe verification
+cryptography>=42.0.0
+pynacl>=1.5.0
+
+# Verification, testing, linting & strict typing (matches pyproject.toml)
+pytest>=7.4.0
+pytest-cov>=4.1.0
+ruff>=0.4.0
+mypy>=1.8.0
