@@ -3,29 +3,74 @@ name: Path Guard & Blast Radius Check
 on:
   pull_request:
     branches: [ main ]
+    types: [ opened, synchronize, reopened ]
 
 jobs:
   enforce-boundaries:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Repository
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Detect Changed Files
-        id: changed-files
-        uses: tj-actions/changed-files@v44
-
-      - name: Enforce Strict Blast Radius
+      - name: Enforce DO-326A Path-Guard Boundaries
         run: |
-          AUTHOR="${{ github.actor }}"
-          echo "PR Author: $AUTHOR"
-          
-          for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
-            if [[ "$file" =~ ^contracts/ ]] || [[ "$file" =~ ^\.github/ ]]; then
-              if [[ "$AUTHOR" != "vijayukande" ]]; then
-                echo "CRITICAL: Candidate $AUTHOR attempted to alter core contracts/CI: $file"
-                exit 1
-              fi
+          ACTOR="${{ github.event.pull_request.user.login || github.actor }}"
+          ACTOR_LOWER="$(printf '%s' "$ACTOR" | tr '[:upper:]' '[:lower:]')"
+          echo "PR Contributor: $ACTOR"
+
+          # Lead Architect bypass
+          if [[ "$ACTOR_LOWER" == "prime143" ]]; then
+            echo "Lead Architect ($ACTOR) bypass authorized. All repository paths permitted."
+            exit 0
+          fi
+
+          # Map registered candidates to their single permitted file path
+          ALLOWED_PATH=""
+          case "$ACTOR_LOWER" in
+            "kaif2470")
+              ALLOWED_PATH="infra/docker/Dockerfile.gateway"
+              ;;
+            "nadirmurudkar")
+              ALLOWED_PATH="services/ingress_gateway/crypto/verifier.py"
+              ;;
+            "cybernova324-commits")
+              ALLOWED_PATH="services/ingress_gateway/filters/kinematics.py"
+              ;;
+            "maazkhot")
+              ALLOWED_PATH="services/adversary_harness/mitm_proxy.py"
+              ;;
+            *)
+              echo "::error::CRITICAL [DO-326A Path-Guard]: Unregistered contributor '$ACTOR' is not bound to any authorized module path."
+              exit 1
+              ;;
+          esac
+
+          echo "Authorized Target Path for $ACTOR: $ALLOWED_PATH"
+
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          CHANGED_FILES="$(git diff --name-only "$BASE_SHA" HEAD)"
+
+          if [[ -z "$CHANGED_FILES" ]]; then
+            echo "No changed files detected in PR."
+            exit 0
+          fi
+
+          VIOLATIONS=0
+          while IFS= read -r file; do
+            [[ -z "$file" ]] && continue
+            if [[ "$file" != "$ALLOWED_PATH" ]]; then
+              echo "::error file=$file::CRITICAL [DO-326A Path-Guard Violation]: Contributor '$ACTOR' is restricted exclusively to '$ALLOWED_PATH' and is NOT permitted to modify '$file'."
+              VIOLATIONS=$((VIOLATIONS + 1))
+            else
+              echo "OK: '$file' is within authorized module boundary for $ACTOR."
             fi
-          done
+          done <<< "$CHANGED_FILES"
+
+          if [[ "$VIOLATIONS" -gt 0 ]]; then
+            echo "::error::Path-Guard check failed with $VIOLATIONS boundary violation(s). Revert unauthorized file changes before requesting review."
+            exit 1
+          fi
+
+          echo "Path-Guard check PASSED: All changes comply with DO-326A module boundaries."
