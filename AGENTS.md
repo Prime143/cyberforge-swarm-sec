@@ -42,3 +42,17 @@
 - **Dependency Discipline:** Do NOT add or import any external third-party packages without first checking `requirements.txt` (and `pyproject.toml`) and receiving Lead Architect approval.
 - **Mandatory Pre-Commit Verification:** Always run local syntax checks and unit tests (`pytest`) before suggesting a commit or Pull Request. Also verify compliance with `pyproject.toml` standards (`ruff` line length 100, `mypy --strict` for Python 3.11).
 - **Code Preservation:** Preserve existing comments, logging, and type signatures on untouched code. Keep edits minimal, scoped, and deterministic.
+
+---
+
+## 4. `v1.0.0` Scope Freeze & 5-Gate Definition of Done
+
+- **Strict `v1.0.0` Scope Freeze (Jan 1 – Jan 31, 2027):** AI coding agents MUST reject or defer feature creep outside `verifier.py`, `replay_guard.py`, `kinematics.py`, `mitm_proxy.py`, `Dockerfile.gateway`, frozen `/contracts/`, `pytest` suites, CI Path-Guards, and security audit artifacts. Real RF hardware, ML models, Kubernetes, and telemetry GUIs are strictly deferred to `v2.0`.
+- **Frozen `/contracts/` Rule:** `contracts/telemetry_frame.py` is read-only. NEVER suggest or apply schema edits without explicit Lead Architect authorization (`@Prime143`).
+- **5-Gate Definition of Done (Required Before Every PR):**
+  1. **Path-Guard:** Zero modified files outside the contributor's assigned single lane.
+  2. **Contract Integrity:** Clean imports from `contracts.telemetry_frame`, passing `mypy --strict` and `ruff`.
+  3. **Fail-Closed Verification:** Passing `pytest` tests proving 100% drop on malformed/tampered/replayed/anomalous frames.
+  4. **Issue Traceability:** PR body links `Closes #<id>` cleanly to Sprint backlog.
+  5. **Security Hygiene:** Zero secrets, zero unapproved packages, and Lead Architect (`@Prime143`) sign-off.
+- **72-Hour SLA Notice:** All contributors must check in within 48h and deliver or escalate blockers within 72h.
