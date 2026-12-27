@@ -11,10 +11,10 @@
 ## 1. Strategic Goal & Engineering Aim
 
 ### Strategic Goal
-Build, verify, and ship **Project Swarm-Sec `v1.0.0`**: an **RTCA DO-326A / ED-202A** aligned, zero-trust telemetry ingress security gateway engineered to defend autonomous and unmanned aerial command links against cryptographic forgery, replay injection, kinematic trajectory spoofing, and container privilege escalation.
+Build, verify, and ship **Project Swarm-Sec `v1.0.0`** — **Real-World MAVLink v2 Zero-Trust Telemetry Sidecar for Autonomous UAVs**: a lightweight, drop-in, **RTCA DO-326A / ED-202A** aligned runtime security gateway for commercial and dual-use **ArduPilot / PX4** drone fleets. Sitting in front of the flight controller inside a non-root **Google Distroless** container, it blocks unsigned commands (**Ed25519**), replay attacks, and mid-flight GPS spoofing (`+0.005` deg physics anomaly detection) in real time without modifying flight-stack firmware.
 
-### Engineering Aim
-Demonstrate auditable, defense-grade engineering discipline: strict module boundary enforcement via GitHub CI Path-Guards, fail-closed Python 3.11 cryptographic and physical filters sharing frozen Pydantic contracts, controlled lab adversary verification, and automated webhook telemetry reporting to the TOMOS Governance Control Plane.
+### Engineering Aim & Validation Stack
+Deliver an open-source defense utility ready for immediate testing by **drone startups, robotics labs, and defense/aerospace evaluators**, validated with **Python 3.11**, `pymavlink`, `PyNaCl`, **Google Distroless**, **ArduPilot SITL**, **QGroundControl**, and a **Red-Team UDP MITM harness** alongside deterministic CI Path-Guards and TOMOS webhook telemetry.
 
 ---
 
@@ -37,7 +37,7 @@ Demonstrate auditable, defense-grade engineering discipline: strict module bound
 | :--- | :--- | :--- |
 | **Core Modules** | `verifier.py`, `replay_guard.py`, `kinematics.py`, `mitm_proxy.py`, `Dockerfile.gateway` | Live RF radio / MAVLink flight controller hardware integration |
 | **Data Contracts** | Frozen Pydantic schemas in `contracts/telemetry_frame.py` | Dynamic runtime schema evolution or multi-protocol adapters |
-| **Verification** | `pytest` unit/integration suite, 4-vector adversary validation, CI Path-Guards | Machine-learning / statistical anomaly detection models |
+| **Verification** | `pytest` unit/integration suite, `pymavlink` + **ArduPilot SITL / QGroundControl** 4-vector hijack-defense validation, CI Path-Guards | Machine-learning / statistical anomaly detection models |
 | **Security &Ops** | Live webhook telemetry, `bandit`/`ruff`/Trivy container scan, `docs/security-audit-v1.md` | Kubernetes multi-node cluster orchestration, cloud drone hosting |
 | **Documentation & Media** | `PROJECT_CHARTER.md`, `ROADMAP.md`, `SPRINT_1_ISSUES.md`, `CHANGELOG.md`, Demo Clips 1–3 | Real-time web WebGL flight telemetry visualizer UI |
 
@@ -70,7 +70,7 @@ Demonstrate auditable, defense-grade engineering discipline: strict module bound
 | :--- | :--- | :--- | :--- |
 | **Phase 0: Pre-Launch Readiness** | Dec 27 – Dec 31, 2026 | — | Active 4-person roster confirmed, departed seats purged, `/contracts/` frozen, Python 3.11 + Google Antigravity + synced forks verified on all contributor machines. |
 | **Sprint 1: Isolated Module Execution** | Jan 1 – Jan 10, 2027 | `v0.1.0-alpha` | Isolated implementation inside protected lanes + module `pytest` suites + Demo Clip 1:<br>• `@Prime143` (`kinematics.py`, `replay_guard.py`): **Jan 1 – Jan 3**<br>• `@NadirMurudkar` (`verifier.py`): **Jan 1 – Jan 6**<br>• `@MaazKhot` (`mitm_proxy.py`): **Jan 1 – Jan 6**<br>• `@Kaif2470` (`Dockerfile.gateway`): **Jan 1 – Jan 7**<br>• Lead PR reviews, merges & `v0.1.0-alpha` tag: **Jan 8 – Jan 10** |
-| **Sprint 2: E2E Wiring & Attack Stress** | Jan 11 – Jan 18, 2027 | `v0.2.0-rc1` | Sequential ingress wiring (`verifier.py` -> `replay_guard.py` -> `kinematics.py`); live 4-vector adversarial verification (bad Ed25519 signature, sequence replay, `+0.005` deg GPS spoof, malformed schema -> **100% drop rate, 0% false positives**); containerized integration run; Demo Clip 2 (Split-screen Attack vs. Defense). |
+| **Sprint 2: Live QGroundControl Hijack-Defense Validation** | Jan 11 – Jan 18, 2027 | `v0.2.0-rc1` | Sequential MAVLink v2 (`pymavlink`) sidecar wiring (`verifier.py` -> `replay_guard.py` -> `kinematics.py`) without altering flight firmware; live **ArduPilot SITL & QGroundControl** visual hijack-defense validation across 4 MAVLink attack vectors (unsigned Ed25519 command, sequence replay, `+0.005` deg GPS spoof, malformed schema -> **100% drop rate, 0% false positives**); containerized sidecar integration run; Demo Clip 2. |
 | **Sprint 3: Security Audit & GA Release** | Jan 19 – Jan 25, 2027 | `v1.0.0` | Static/security scan (`bandit`, `ruff`, Trivy non-root Distroless scan), `docs/security-audit-v1.md`, executive `README.md` & `CHANGELOG.md` release notes, Demo Clip 3 (Distroless build + release walkthrough), and `v1.0.0` GA tag. |
 | **Phase 4: Contingency & Stabilization Buffer** | Jan 26 – Jan 31, 2027 | — | Protected 6-day stabilization buffer prior to hard public release cutoff (**Jan 31, 2027**), regression hardening, post-mortem documentation, and `v2.0` backlog planning. |
 

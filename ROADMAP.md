@@ -1,7 +1,8 @@
 # Project Swarm-Sec — Milestone & Release Roadmap (`v1.0.0`)
 
-> **Organization:** TOMOS Corporation (*Threat Oversight, Monitoring & Open Security*)  
-> **Program Lead:** Vijay Bhagwat Ukande (`@Prime143`)  
+> **Headline:** Project Swarm-Sec — Real-World MAVLink v2 Zero-Trust Telemetry Sidecar for Autonomous UAVs  
+> **Organization:** TOMOS Corporation (*Proposed Legal Entity: TOMOS Security Operations Private Limited — Incorporation in Progress*)  
+> **Stack:** Python 3.11 &middot; `pymavlink` &middot; `PyNaCl` &middot; Google Distroless &middot; ArduPilot SITL &middot; QGroundControl &middot; Red-Team UDP MITM Harness  
 > **Execution Window:** January 1, 2027 &rarr; January 25, 2027 (Internal GA) &middot; Hard Public Cutoff: January 31, 2027
 
 ---
@@ -27,16 +28,16 @@
 
 ---
 
-## Sprint 2: E2E Wiring & Adversarial Stress (`Jan 11 – Jan 18, 2027` &rarr; Tag `v0.2.0-rc1`)
-- [ ] Wire full sequential pipeline (`verifier.py` &rarr; `replay_guard.py` &rarr; `kinematics.py`)
-- [ ] Execute 4-vector adversarial verification suite:
-  - [ ] Invalid Ed25519 signature rejection (`100%` drop)
-  - [ ] Sequence replay attack rejection (`100%` drop)
-  - [ ] `+0.005` deg stealth GPS coordinate spoof rejection (`100%` drop)
-  - [ ] Malformed Pydantic frame schema rejection (`100%` drop, `0%` false positives on valid stream)
-- [ ] Verify containerized end-to-end integration run inside non-root Distroless image
+## Sprint 2: Live QGroundControl Hijack-Defense Validation (`Jan 11 – Jan 18, 2027` &rarr; Tag `v0.2.0-rc1`)
+- [ ] Wire full sequential MAVLink v2 (`pymavlink`) sidecar pipeline (`verifier.py` &rarr; `replay_guard.py` &rarr; `kinematics.py`) without altering ArduPilot/PX4 flight firmware
+- [ ] Execute live **ArduPilot SITL & QGroundControl** visual hijack-defense validation across 4 MAVLink attack vectors:
+  - [ ] Unsigned / invalid Ed25519 (`PyNaCl`) MAVLink command rejection (`100%` drop)
+  - [ ] MAVLink sequence replay attack rejection (`100%` drop)
+  - [ ] Mid-flight `+0.005` deg stealth GPS coordinate spoof rejection (`100%` drop)
+  - [ ] Malformed frame schema rejection (`100%` drop, `0%` false positives on clean SITL telemetry)
+- [ ] Verify containerized sidecar end-to-end integration run inside non-root Distroless image
 - [ ] Cut pre-release tag **`v0.2.0-rc1`**
-- [ ] **Demo Clip 2 (Reserved):** `[Split-Screen Attack vs. Defense Live Pipeline]` *(Link TBD)*
+- [ ] **Demo Clip 2 (Reserved):** `[Live MAVLink v2 (pymavlink) + ArduPilot SITL / QGroundControl Visual Hijack-Defense Validation — Split-Screen Attack vs. Defense]` *(Link TBD)*
 
 ---
 
