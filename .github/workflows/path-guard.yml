@@ -26,7 +26,7 @@ jobs:
             exit 0
           fi
 
-          # Map registered candidates to their single permitted file path
+          # Map active candidates to their single permitted file path
           ALLOWED_PATH=""
           case "$ACTOR_LOWER" in
             "kaif2470")
@@ -35,14 +35,11 @@ jobs:
             "nadirmurudkar")
               ALLOWED_PATH="services/ingress_gateway/crypto/verifier.py"
               ;;
-            "cybernova324-commits")
-              ALLOWED_PATH="services/ingress_gateway/filters/replay_guard.py"
-              ;;
             "maazkhot")
               ALLOWED_PATH="services/adversary_harness/mitm_proxy.py"
               ;;
             *)
-              echo "::error::CRITICAL [DO-326A Path-Guard]: Unregistered contributor '$ACTOR' is not bound to any authorized module path."
+              echo "::error::CRITICAL [DO-326A Path-Guard]: Contributor '$ACTOR' is revoked or unregistered and has no authorized module path."
               exit 1
               ;;
           esac
