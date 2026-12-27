@@ -1,5 +1,5 @@
 # ==========================================
-# CYBERFORGE: SWARM-SEC INGRESS GATEWAY
+# TOMOS CORPORATION: SWARM-SEC INGRESS GATEWAY
 # ==========================================
 # TODO (Kaif): Build a multi-stage, production-grade Docker image.
 # Security Requirements:

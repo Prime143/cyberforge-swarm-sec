@@ -1,7 +1,8 @@
-# CyberForge Swarm-Sec — Root AI Agent Engineering Rules (DO-326A)
+# TOMOS Corporation — Root AI Agent Engineering Rules (Swarm-Sec DO-326A)
 
 > **MANDATORY GOVERNANCE NOTICE FOR GOOGLE ANTIGRAVITY & ALL AI CODING AGENTS:**
-> Every engineering candidate and AI assistant operating in `Prime143/cyberforge-swarm-sec` MUST comply strictly with these RTCA DO-326A airworthiness engineering boundaries and Zero-Trust verification rules.
+> Governing Organization: **TOMOS Corporation** (*Threat Oversight, Monitoring & Open Security* — **TOMOS Security Operations Private Limited**).
+> Every engineering contributor and AI assistant operating in `Prime143/cyberforge-swarm-sec` MUST comply strictly with these RTCA DO-326A airworthiness engineering boundaries and Zero-Trust verification rules.
 
 ---
 
@@ -19,8 +20,8 @@
 
 ## 2. Strict File Lane Enforcement (CI Path-Guard)
 
-- **Hard Isolation:** NEVER modify `/contracts/`, `/.github/`, `/services/telemetry_emitter/`, `.cursorrules`, `AGENTS.md`, `.antigravityrules`, or ANY file outside the active candidate's single assigned target path.
-- **Pre-Edit Verification Gate:** Before editing or proposing changes to any file, you MUST verify that the target file path exactly matches the active candidate's single assigned module:
+- **Hard Isolation:** NEVER modify `/contracts/`, `/.github/`, `/services/telemetry_emitter/`, `.cursorrules`, `AGENTS.md`, `.antigravityrules`, `SECURITY.md`, `CONTRIBUTING.md`, `NOTICE`, or ANY file outside the active contributor's single assigned target path.
+- **Pre-Edit Verification Gate:** Before editing or proposing changes to any file, you MUST verify that the target file path exactly matches the active contributor's single assigned module:
 
 | GitHub Handle | Assigned Target File Path (Exclusive Write Lane) |
 | :--- | :--- |
@@ -31,7 +32,7 @@
 | Seat 05 (`@Prime143` Lead Backfill) | `services/ingress_gateway/filters/replay_guard.py` |
 | `@Prime143` (Lead Architect) | Full repository oversight (Lead bypass) |
 
-- **CI Enforcement:** `.github/workflows/path-guard.yml` automatically fails any Pull Request that touches even one file outside the contributor's assigned target path. If a required change appears to touch another file or `/contracts/`, STOP and report the dependency to the Lead Architect (`@Prime143`).
+- **CI Enforcement:** `.github/workflows/path-guard.yml` automatically fails any Pull Request that touches even one file outside the contributor's assigned target path. If a required change appears to touch another file or `/contracts/`, STOP and escalate to the Lead Architect (`@Prime143`).
 
 ---
 

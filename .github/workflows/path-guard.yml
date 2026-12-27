@@ -1,4 +1,4 @@
-name: Path Guard & Blast Radius Check
+name: TOMOS Path-Guard & Blast Radius Check
 
 on:
   pull_request:
@@ -7,6 +7,7 @@ on:
 
 jobs:
   enforce-boundaries:
+    name: TOMOS Corporation DO-326A Lane Guard
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -14,7 +15,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Enforce DO-326A Path-Guard Boundaries
+      - name: Enforce TOMOS Corporation DO-326A Path-Guard Boundaries
         run: |
           ACTOR="${{ github.event.pull_request.user.login || github.actor }}"
           ACTOR_LOWER="$(printf '%s' "$ACTOR" | tr '[:upper:]' '[:lower:]')"
@@ -39,7 +40,7 @@ jobs:
               ALLOWED_PATH="services/adversary_harness/mitm_proxy.py"
               ;;
             *)
-              echo "::error::CRITICAL [DO-326A Path-Guard]: Contributor '$ACTOR' is revoked or unregistered and has no authorized module path."
+              echo "::error::CRITICAL [TOMOS Corporation Path-Guard]: Contributor '$ACTOR' is revoked or unregistered and has no authorized module path."
               exit 1
               ;;
           esac
@@ -58,7 +59,7 @@ jobs:
           while IFS= read -r file; do
             [[ -z "$file" ]] && continue
             if [[ "$file" != "$ALLOWED_PATH" ]]; then
-              echo "::error file=$file::CRITICAL [DO-326A Path-Guard Violation]: Contributor '$ACTOR' is restricted exclusively to '$ALLOWED_PATH' and is NOT permitted to modify '$file'."
+              echo "::error file=$file::CRITICAL [TOMOS Corporation Path-Guard Violation]: Contributor '$ACTOR' is restricted exclusively to '$ALLOWED_PATH' and is NOT permitted to modify '$file'."
               VIOLATIONS=$((VIOLATIONS + 1))
             else
               echo "OK: '$file' is within authorized module boundary for $ACTOR."
@@ -70,4 +71,4 @@ jobs:
             exit 1
           fi
 
-          echo "Path-Guard check PASSED: All changes comply with DO-326A module boundaries."
+          echo "TOMOS Corporation Path-Guard check PASSED: All changes comply with DO-326A module boundaries."

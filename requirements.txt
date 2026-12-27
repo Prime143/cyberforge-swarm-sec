@@ -1,4 +1,4 @@
-# CyberForge Swarm-Sec Core & Verification Dependencies (Python 3.11)
+# TOMOS Corporation Swarm-Sec Core & Verification Dependencies (Python 3.11)
 # Locked per DO-326A governance: candidates may not add dependencies without Lead approval.
 
 # Frozen schema contracts & telemetry validation
