@@ -12,11 +12,15 @@
 /.cursorrules                                   @Prime143
 /services/telemetry_emitter/                    @Prime143
 
-# 3. Assigned DO-326A candidate module paths
+# 3. Assigned DO-326A candidate module paths & scoped test directories
 /infra/docker/Dockerfile.gateway                @Kaif2470
+/infra/docker/tests/                            @Kaif2470
 /services/ingress_gateway/crypto/verifier.py    @NadirMurudkar
+/services/ingress_gateway/crypto/tests/         @NadirMurudkar
 /services/adversary_harness/mitm_proxy.py       @MaazKhot
+/services/adversary_harness/tests/              @MaazKhot
 
-# 4. Lead Golden Master ownership / vacated seats (Access revoked for prior candidates)
-/services/ingress_gateway/filters/kinematics.py @Prime143
+# 4. Lead Golden Master ownership / Sprint 1 filter lanes
+/services/ingress_gateway/filters/kinematics.py   @Prime143
 /services/ingress_gateway/filters/replay_guard.py @Prime143
+/services/ingress_gateway/filters/tests/          @Prime143

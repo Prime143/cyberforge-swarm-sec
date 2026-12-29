@@ -23,14 +23,12 @@
 - **Hard Isolation:** NEVER modify `/contracts/`, `/.github/`, `/services/telemetry_emitter/`, `.cursorrules`, `AGENTS.md`, `.antigravityrules`, `SECURITY.md`, `CONTRIBUTING.md`, `NOTICE`, or ANY file outside the active contributor's single assigned target path.
 - **Pre-Edit Verification Gate:** Before editing or proposing changes to any file, you MUST verify that the target file path exactly matches the active contributor's single assigned module:
 
-| GitHub Handle | Assigned Target File Path (Exclusive Write Lane) |
-| :--- | :--- |
-| `@Kaif2470` | `infra/docker/Dockerfile.gateway` |
-| `@NadirMurudkar` | `services/ingress_gateway/crypto/verifier.py` |
-| Seat 03 (`@Prime143` Lead Backfill) | `services/ingress_gateway/filters/kinematics.py` |
-| `@MaazKhot` | `services/adversary_harness/mitm_proxy.py` |
-| Seat 05 (`@Prime143` Lead Backfill) | `services/ingress_gateway/filters/replay_guard.py` |
-| `@Prime143` (Lead Architect) | Full repository oversight (Lead bypass) |
+| GitHub Handle | Assigned Target File Path (Exclusive Write Lane) | Scoped Unit Test Directory |
+| :--- | :--- | :--- |
+| `@Kaif2470` | `infra/docker/Dockerfile.gateway` | `infra/docker/tests/*.py` |
+| `@NadirMurudkar` | `services/ingress_gateway/crypto/verifier.py` | `services/ingress_gateway/crypto/tests/*.py` |
+| `@MaazKhot` | `services/adversary_harness/mitm_proxy.py` | `services/adversary_harness/tests/*.py` |
+| `@Prime143` (Lead Architect) | `kinematics.py`, `replay_guard.py` + Full Repo Bypass | `services/ingress_gateway/filters/tests/*.py` |
 
 - **CI Enforcement:** `.github/workflows/path-guard.yml` automatically fails any Pull Request that touches even one file outside the contributor's assigned target path. If a required change appears to touch another file or `/contracts/`, STOP and escalate to the Lead Architect (`@Prime143`).
 
@@ -38,9 +36,9 @@
 
 ## 3. Engineering & Verification Standards
 
-- **Zero-Trust Validation (Fail Closed):** Every ingress filter, verifier, and guard MUST fail closed — immediately drop/reject the frame and log/emit an explicit rejection (`SecurityEvent` / `False`) — on any malformed, invalid-schema, tampered, non-monotonic/replayed, or physically impossible telemetry packet. Never silently pass unverified data.
-- **Dependency Discipline:** Do NOT add or import any external third-party packages without first checking `requirements.txt` (and `pyproject.toml`) and receiving Lead Architect approval.
-- **Mandatory Pre-Commit Verification:** Always run local syntax checks and unit tests (`pytest`) before suggesting a commit or Pull Request. Also verify compliance with `pyproject.toml` standards (`ruff` line length 100, `mypy --strict` for Python 3.11).
+- **Zero-Trust Validation & Real-Time Latency Target:** Every ingress filter, verifier, and guard MUST fail closed — immediately drop/reject the frame and log/emit an explicit rejection (`False`) — on any malformed, invalid-schema, tampered, non-monotonic/replayed, or physically impossible telemetry packet, targeting **`< 0.5 ms/frame` p95 processing overhead** (`50–100 Hz` telemetry compatible).
+- **Dependency Discipline:** Do NOT add or import any external third-party packages without checking `requirements.txt` (includes `pydantic`, `pymavlink`, `cryptography`, `pynacl`, `pytest`, `ruff`, `mypy`) and receiving Lead Architect approval.
+- **Mandatory Pre-Commit Verification:** Always run `ruff check`, `mypy --strict`, and `pytest` against your lane & scoped `tests/` directory before suggesting a commit or Pull Request (`.github/workflows/ci-quality.yml` enforces this automatically on every PR).
 - **Code Preservation:** Preserve existing comments, logging, and type signatures on untouched code. Keep edits minimal, scoped, and deterministic.
 
 ---

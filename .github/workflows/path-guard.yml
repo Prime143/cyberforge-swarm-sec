@@ -27,17 +27,21 @@ jobs:
             exit 0
           fi
 
-          # Map active candidates to their single permitted file path
-          ALLOWED_PATH=""
+          # Map active contributors to their primary module file + scoped unit test directory
+          ALLOWED_FILE=""
+          ALLOWED_TEST_REGEX=""
           case "$ACTOR_LOWER" in
             "kaif2470")
-              ALLOWED_PATH="infra/docker/Dockerfile.gateway"
+              ALLOWED_FILE="infra/docker/Dockerfile.gateway"
+              ALLOWED_TEST_REGEX="^infra/docker/tests/[A-Za-z0-9_./-]+\.py$"
               ;;
             "nadirmurudkar")
-              ALLOWED_PATH="services/ingress_gateway/crypto/verifier.py"
+              ALLOWED_FILE="services/ingress_gateway/crypto/verifier.py"
+              ALLOWED_TEST_REGEX="^services/ingress_gateway/crypto/tests/[A-Za-z0-9_./-]+\.py$"
               ;;
             "maazkhot")
-              ALLOWED_PATH="services/adversary_harness/mitm_proxy.py"
+              ALLOWED_FILE="services/adversary_harness/mitm_proxy.py"
+              ALLOWED_TEST_REGEX="^services/adversary_harness/tests/[A-Za-z0-9_./-]+\.py$"
               ;;
             *)
               echo "::error::CRITICAL [TOMOS Corporation Path-Guard]: Contributor '$ACTOR' is revoked or unregistered and has no authorized module path."
@@ -45,7 +49,8 @@ jobs:
               ;;
           esac
 
-          echo "Authorized Target Path for $ACTOR: $ALLOWED_PATH"
+          echo "Authorized Primary File for $ACTOR: $ALLOWED_FILE"
+          echo "Authorized Scoped Test Pattern: $ALLOWED_TEST_REGEX"
 
           BASE_SHA="${{ github.event.pull_request.base.sha }}"
           CHANGED_FILES="$(git diff --name-only "$BASE_SHA" HEAD)"
@@ -58,16 +63,21 @@ jobs:
           VIOLATIONS=0
           while IFS= read -r file; do
             [[ -z "$file" ]] && continue
-            if [[ "$file" != "$ALLOWED_PATH" ]]; then
-              echo "::error file=$file::CRITICAL [TOMOS Corporation Path-Guard Violation]: Contributor '$ACTOR' is restricted exclusively to '$ALLOWED_PATH' and is NOT permitted to modify '$file'."
+            if [[ "$file" == *".."* ]]; then
+              echo "::error file=$file::CRITICAL [TOMOS Corporation Path-Guard]: Path traversal pattern rejected."
               VIOLATIONS=$((VIOLATIONS + 1))
+              continue
+            fi
+            if [[ "$file" == "$ALLOWED_FILE" ]] || [[ "$file" =~ $ALLOWED_TEST_REGEX ]]; then
+              echo "OK: '$file' is within authorized module/test boundary for $ACTOR."
             else
-              echo "OK: '$file' is within authorized module boundary for $ACTOR."
+              echo "::error file=$file::CRITICAL [TOMOS Corporation Path-Guard Violation]: Contributor '$ACTOR' is restricted exclusively to '$ALLOWED_FILE' (and its scoped tests/ directory) and is NOT permitted to modify '$file'."
+              VIOLATIONS=$((VIOLATIONS + 1))
             fi
           done <<< "$CHANGED_FILES"
 
           if [[ "$VIOLATIONS" -gt 0 ]]; then
-            echo "::error::Path-Guard check failed with $VIOLATIONS boundary violation(s). Revert unauthorized file changes before requesting review."
+            echo "::error::TOMOS Path-Guard check failed with $VIOLATIONS boundary violation(s). Revert unauthorized file changes before requesting review."
             exit 1
           fi
 

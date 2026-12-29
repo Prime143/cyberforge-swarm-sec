@@ -4,6 +4,9 @@
 # Frozen schema contracts & telemetry validation
 pydantic>=2.6.0,<3.0.0
 
+# MAVLink v2 Wire Protocol & ArduPilot SITL Integration
+pymavlink>=2.4.41
+
 # Ed25519 asymmetric cryptography & memory-safe verification
 cryptography>=42.0.0
 pynacl>=1.5.0

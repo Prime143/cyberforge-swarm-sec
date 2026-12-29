@@ -9,7 +9,8 @@ assignees: ""
 ## 1. Governance & Protected File Lane
 - **Sprint / Release Tag:** e.g. `Sprint 1` -> `v0.1.0-alpha`
 - **Assignee GitHub Handle:** `@handle`
-- **Exclusive Protected File Lane:** `<exact/path/to/single/file>` *(CI Path-Guard fails any PR touching files outside this path)*
+- **Exclusive Protected File Lane:** `<exact/path/to/module/file>` + `<module/tests/*.py>` *(CI Path-Guard fails any PR touching files outside your module & scoped `tests/` lane)*
+- **10-Day Phased Sprint Target:** Days 1–2 Setup -> Days 3–5 Build -> Days 6–7 Tests (`pytest`, `ruff`, `mypy`) -> Days 8–9 PR/Review -> Day 10 Release Tag
 - **Target Due Date (UTC):** `YYYY-MM-DD`
 
 > **Mandatory PR Linking:** Your Pull Request description MUST contain `Closes #<issue_id>` and be verified exclusively inside your assigned file lane.
