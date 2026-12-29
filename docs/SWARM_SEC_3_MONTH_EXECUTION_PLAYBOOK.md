@@ -90,3 +90,72 @@ Instead of forcing drone manufacturers to rewrite ArduPilot or PX4 firmware, our
 - **5-Gate PR Checklist:** (1) Path-Guard Green, (2) Frozen `/contracts/` Untouched + `mypy --strict` & `ruff` Green, (3) `pytest` Attack & Pass Tests Green, (4) `Closes #<id>` Linked, (5) Zero Hardcoded Secrets + Lead Sign-Off.
 - **KPI Scorecard:** `100%` attack drop rate · `0%` clean telemetry false positives · `< 0.5 ms p95` added latency · `< 80 MB` non-root Distroless container (`0` Critical/High CVEs) · `100%` CI Path-Guard compliance.
 - **Common Mistakes Never to Make:** Editing another person's file, editing `/contracts/`, running `pip install` for undeclared packages, pushing `.venv/` or `.env`, writing $O(n)$ loops instead of $O(1)$ caches, or skipping `Closes #<id>`.
+
+---
+
+## 6. Copy-Paste Google Antigravity / AI IDE Prompt Pack (Anti-Wander System)
+
+Every engineer using **Google Antigravity** (or any AI coding agent) **MUST paste Section 6.1 + their Section 6.2 Role Add-On** at the start of every task session so the AI never wanders off-lane, edits frozen files, adds banned libraries, or breaks CI Path-Guard.
+
+### 6.1 Universal Master Guardrail Prompt (Required for ALL 4 Engineers)
+
+```text
+You are working as a senior aerospace/security engineer on Project Swarm-Sec (TOMOS Corporation).
+STRICT ENGINEERING & ANTI-WANDER RULES — OBEY WITHOUT EXCEPTION:
+
+1. READ BEFORE CODING:
+   Read `AGENTS.md` and `contracts/telemetry_frame.py` first. Never invent custom field names or modify `TelemetryFrame`, `Coordinates`, `Vector3D`, or `SecurityEvent`.
+
+2. STRICT FILE LANE BOUNDARY (CI PATH-GUARD):
+   You may ONLY create or edit files explicitly listed in my ROLE ADD-ON below.
+   - NEVER modify `/contracts/`, `/.github/`, `requirements.txt`, or any other engineer's module.
+   - If a requirement appears to need edits outside my lane, STOP immediately and tell me — do NOT touch files outside my lane.
+
+3. ZERO-TRUST & PERFORMANCE RULES:
+   - Python 3.11+ strict typing everywhere. Fail closed (return False / drop frame / raise zero unhandled crashes) on malformed, tampered, NaN/Inf, negative-dt, or replayed packets.
+   - Do NOT install or import undeclared external libraries; use only what is already in `requirements.txt` and Python stdlib.
+   - Keep hot-path per-frame validation < 0.5 ms using O(1) data structures (`deque`, `set`, dict) — zero O(n) scans inside packet verification.
+   - Zero hardcoded secrets, private keys, tokens, or live non-local target IPs.
+
+4. WORK STEP-BY-STEP & VERIFY LOCALLY:
+   - Explain each file change briefly in plain terms before or right after writing it; never dump unrelated refactors.
+   - After editing, run and report actual exit status of:
+     a) `.\.venv\Scripts\python.exe -m ruff check <my_changed_files>`
+     b) `.\.venv\Scripts\python.exe -m mypy --strict --follow-imports=silent --disable-error-code=no-untyped-call <my_changed_files>`
+     c) `.\.venv\Scripts\python.exe -m pytest <my_test_folder> -ra -q`
+   - Never claim tests pass unless all ran cleanly after your final edit.
+```
+
+### 6.2 Role Add-On Prompts (Pick ONLY Your Assigned Role)
+
+- **Vijay Ukande (`@Prime143` — Filters & MAVLink Sidecar):**
+  ```text
+  MY ROLE & EXCLUSIVE WRITE LANE:
+  Allowed files: `services/ingress_gateway/filters/replay_guard.py`, `services/ingress_gateway/filters/kinematics.py`, and `services/ingress_gateway/filters/tests/*.py`.
+  CURRENT PHASE TASK: [Paste Phase/Sprint task, e.g., Sprint 1 ReplayGuard + KinematicFilter].
+  Enforce O(1) per-drone sliding replay window (`deque` + `set`), 3D WGS-84/ENU velocity-time physics checks catching +0.005 deg GPS spoofs, and microbenchmarks < 0.5 ms/frame.
+  ```
+
+- **Nadir Murudkar (`@NadirMurudkar` — Cryptography & Verifier):**
+  ```text
+  MY ROLE & EXCLUSIVE WRITE LANE:
+  Allowed files: `services/ingress_gateway/crypto/verifier.py` and `services/ingress_gateway/crypto/tests/*.py` ONLY.
+  CURRENT PHASE TASK: [Paste Phase/Sprint task, e.g., Issue #3 Ed25519Verifier].
+  Serialize `TelemetryFrame` via canonical UTF-8 JSON (`model_dump(exclude={"signature"})`, `sort_keys=True, separators=(",", ":")`), verify Ed25519 signatures via `nacl.signing.VerifyKey`, return `False` cleanly on any decode/tamper/bad-hex error, and keep p95 latency < 0.5 ms.
+  ```
+
+- **Khot Maaz (`@MaazKhot` — Red-Team Adversary MITM Proxy):**
+  ```text
+  MY ROLE & EXCLUSIVE WRITE LANE:
+  Allowed files: `services/adversary_harness/mitm_proxy.py` and `services/adversary_harness/tests/*.py` ONLY.
+  CURRENT PHASE TASK: [Paste Phase/Sprint task, e.g., Issue #4 4-Vector MITM Harness].
+  Enforce strict lab-only safety checks (127.0.0.1 / localhost / RFC1918 targets only). Implement deterministic test attacks: +0.005 deg latitude spoof, unsigned/forged signature tampering, sequence replay capture, and malformed fuzz bytes without crashing the proxy process.
+  ```
+
+- **Kaif Pathan (`@Kaif2470` — Multi-Stage Non-Root Distroless Container):**
+  ```text
+  MY ROLE & EXCLUSIVE WRITE LANE:
+  Allowed files: `infra/docker/Dockerfile.gateway` and `infra/docker/tests/*.py` ONLY.
+  CURRENT PHASE TASK: [Paste Phase/Sprint task, e.g., Issue #5 Distroless Gateway Image].
+  Build a reproducible 2-stage Dockerfile (`python:3.11-slim` builder -> `gcr.io/distroless/python3`), exclude adversary harness, tests, pip/apt caches, and dev tools from final image, enforce `USER nonroot`, clean `PYTHONPATH`, and write `infra/docker/tests/test_container_spec.py` assertions + `ruff`/`mypy`/`pytest` checks.
+  ```
