@@ -1,5 +1,5 @@
 [project]
-name = "cyberforge-swarm-sec"
+name = "tomos-swarm-sec"
 version = "1.0.0"
 description = "Autonomous UAV Telemetry & Anti-Spoofing Gateway"
 
