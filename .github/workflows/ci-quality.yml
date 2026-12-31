@@ -46,7 +46,7 @@ jobs:
       - name: Run Pytest Suite
         run: |
           set +e
-          pytest -ra -q
+          python -m pytest -ra -q
           CODE=$?
           set -e
           if [ "$CODE" -eq 5 ]; then
