@@ -1,4 +1,4 @@
-# Security Policy — TOMOS Corporation (`cyberforge-swarm-sec`)
+# Security Policy — TOMOS Corporation (`tomos-swarm-sec`)
 
 ## Supported Versions
 

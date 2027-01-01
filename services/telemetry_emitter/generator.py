@@ -8,8 +8,9 @@ logger = logging.getLogger(__name__)
 
 def generate_mock_telemetry(drone_id: str, seq_id: int) -> TelemetryFrame:
     """
-    TODO (Urvi): Expand this generator to simulate realistic flight paths.
-    Currently emits static hovering coordinates. You must implement waypoint transitions.
+    Lead Takeover (Prime143): Expand this generator to simulate realistic 3D flight paths
+    with Ed25519 signing and optional MAVLink v2 UDP transmission.
+    Currently emits static hovering coordinates prior to Sprint 1 implementation.
     """
     return TelemetryFrame(
         drone_id=drone_id,

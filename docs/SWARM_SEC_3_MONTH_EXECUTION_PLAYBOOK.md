@@ -3,7 +3,7 @@
 > **Organization:** TOMOS Corporation (*Threat Oversight, Monitoring & Open Security*)  
 > **Proposed Legal Entity:** TOMOS Security Operations Private Limited *(Incorporation in Progress)*  
 > **Program Timeline:** **January 1, 2027 – March 31, 2027** *(90-Day Initial Target — Extendable Based on Real Simulator & Engineering Conditions)*  
-> **Repository:** `https://github.com/Prime143/cyberforge-swarm-sec`  
+> **Repository:** `https://github.com/Prime143/tomos-swarm-sec`  
 > **Active 4-Person Squad:** Vijay Bhagwat Ukande (`@Prime143` · Lead), Nadir Murudkar (`@NadirMurudkar`), Khot Maaz (`@MaazKhot`), Kaif Pathan (`@Kaif2470`)
 
 ---
@@ -19,7 +19,7 @@ Instead of forcing drone manufacturers to rewrite ArduPilot or PX4 firmware, our
 ---
 
 ## 2. Mandatory Day-0 Setup (Every Engineer — Do Before Writing Code)
-1. **Sync Fork:** Pull latest `main` from `Prime143/cyberforge-swarm-sec`.
+1. **Sync Fork:** Pull latest `main` from `Prime143/tomos-swarm-sec`.
 2. **Create Virtual Environment & Install Locked Packages:**
    ```bash
    python -m venv .venv

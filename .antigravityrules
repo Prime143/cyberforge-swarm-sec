@@ -2,7 +2,7 @@
 
 > **MANDATORY GOVERNANCE NOTICE FOR GOOGLE ANTIGRAVITY & ALL AI CODING AGENTS:**
 > Governing Organization: **TOMOS Corporation** (*Threat Oversight, Monitoring & Open Security* — **TOMOS Security Operations Private Limited**).
-> Every engineering contributor and AI assistant operating in `Prime143/cyberforge-swarm-sec` MUST comply strictly with these RTCA DO-326A airworthiness engineering boundaries and Zero-Trust verification rules.
+> Every engineering contributor and AI assistant operating in `Prime143/tomos-swarm-sec` MUST comply strictly with these RTCA DO-326A airworthiness engineering boundaries and Zero-Trust verification rules.
 
 ---
 
