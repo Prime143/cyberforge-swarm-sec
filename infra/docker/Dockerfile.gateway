@@ -112,7 +112,7 @@ FROM gcr.io/distroless/python3-debian12:nonroot
 LABEL org.opencontainers.image.title="tomos-swarm-sec-gateway" \
       org.opencontainers.image.vendor="TOMOS Corporation" \
       org.opencontainers.image.description="Zero-trust non-root Distroless ingress gateway sidecar (Python 3.11 / Debian 12 / MAVLink v2)" \
-      org.opencontainers.image.source="https://github.com/Prime143/cyberforge-swarm-sec"
+      org.opencontainers.image.source="https://github.com/Prime143/tomos-swarm-sec"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

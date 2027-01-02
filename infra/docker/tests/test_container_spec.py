@@ -447,5 +447,7 @@ def test_oci_labels_present() -> None:
     _, runtime_body = _split_stages(_read_logical_lines(DOCKERFILE_PATH))[1]
     labels = " ".join(line for line in runtime_body if re.match(r"^LABEL\s+", line, re.IGNORECASE))
     assert "org.opencontainers.image.title" in labels
-    assert "org.opencontainers.image.source" in labels
+    assert 'org.opencontainers.image.source="https://github.com/Prime143/tomos-swarm-sec"' in (
+        labels
+    ), "OCI source label must point to https://github.com/Prime143/tomos-swarm-sec"
     assert "TOMOS Corporation" in labels
