@@ -75,3 +75,67 @@ def test_microbenchmark_under_half_millisecond_per_frame() -> None:
     per_frame_ms = elapsed_ms / len(frames)
 
     assert per_frame_ms < 0.5
+
+
+def test_blocks_out_of_order_arrival_eviction_replay_attack() -> None:
+    guard = ReplayGuard(window_size=4)
+    for seq in (10, 9, 8, 7, 11):
+        assert guard.check_replay(_make_frame(sequence_id=seq)) is True
+    for replay_seq in (10, 9, 8, 7):
+        assert guard.check_replay(_make_frame(sequence_id=replay_seq)) is False
+
+    large_guard = ReplayGuard(window_size=100)
+    assert large_guard.check_replay(_make_frame(sequence_id=100)) is True
+    for seq in range(99, 1, -1):
+        assert large_guard.check_replay(_make_frame(sequence_id=seq)) is True
+    assert large_guard.check_replay(_make_frame(sequence_id=101)) is True
+    assert large_guard.check_replay(_make_frame(sequence_id=102)) is True
+    for replay_seq in range(100, 2, -1):
+        assert large_guard.check_replay(_make_frame(sequence_id=replay_seq)) is False
+
+
+def test_hardened_inputs_constructor_bool_and_lru_immutability() -> None:
+    with pytest.raises(ValueError):
+        ReplayGuard(window_size=True)
+    with pytest.raises(ValueError):
+        ReplayGuard(window_size=3.5)  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        ReplayGuard(max_tracked_drones=True)
+
+    guard = ReplayGuard(window_size=3, max_tracked_drones=2)
+    bad_none = TelemetryFrame.model_construct(
+        drone_id=None,
+        sequence_id=1,
+        timestamp_utc_ns=1_700_000_000_000_000_000,
+        position=Coordinates(latitude=18.5, longitude=73.8, altitude_msl=100.0),
+        velocity=Vector3D(x=0.0, y=0.0, z=0.0),
+        signature="00" * 64,
+    )
+    bad_bool_seq = TelemetryFrame.model_construct(
+        drone_id="DRONE-01",
+        sequence_id=True,
+        timestamp_utc_ns=1_700_000_000_000_000_000,
+        position=Coordinates(latitude=18.5, longitude=73.8, altitude_msl=100.0),
+        velocity=Vector3D(x=0.0, y=0.0, z=0.0),
+        signature="00" * 64,
+    )
+    bad_neg_seq = TelemetryFrame.model_construct(
+        drone_id="DRONE-01",
+        sequence_id=-1,
+        timestamp_utc_ns=1_700_000_000_000_000_000,
+        position=Coordinates(latitude=18.5, longitude=73.8, altitude_msl=100.0),
+        velocity=Vector3D(x=0.0, y=0.0, z=0.0),
+        signature="00" * 64,
+    )
+    assert guard.check_replay(bad_none) is False
+    assert guard.check_replay(bad_bool_seq) is False
+    assert guard.check_replay(bad_neg_seq) is False
+    assert guard.check_replay(_make_frame(drone_id="D" * 65, sequence_id=1)) is False
+
+    # Rejected replay must not refresh LRU position of D-OLD ahead of D-ACTIVE
+    assert guard.check_replay(_make_frame(drone_id="D-OLD", sequence_id=1)) is True
+    assert guard.check_replay(_make_frame(drone_id="D-ACTIVE", sequence_id=1)) is True
+    assert guard.check_replay(_make_frame(drone_id="D-OLD", sequence_id=1)) is False
+    assert guard.check_replay(_make_frame(drone_id="D-NEW", sequence_id=1)) is True
+    assert "D-ACTIVE" in guard._drones and "D-NEW" in guard._drones
+
