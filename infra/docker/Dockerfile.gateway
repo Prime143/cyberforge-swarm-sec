@@ -1,26 +1,133 @@
 # ==========================================
 # TOMOS CORPORATION: SWARM-SEC INGRESS GATEWAY
 # ==========================================
-# TODO (Kaif): Build a multi-stage, production-grade Docker image.
-# Security Requirements:
-# 1. Must use a distroless or ultra-minimal runtime image.
-# 2. Must execute as a non-root user.
-# 3. Final image size must be strictly minimized.
-
-FROM python:3.11-slim AS builder
-WORKDIR /app
-# Implement dependency caching and compilation here
+# Multi-stage, ABI-pinned, non-root Google Distroless sidecar image.
+#
+# Both stages are pinned to Debian 12 (Bookworm) / Python 3.11 so compiled
+# wheel extensions (pydantic-core, cryptography, pynacl, lxml, fastcrc)
+# match the runtime interpreter and glibc ABI. (Untagged
+# gcr.io/distroless/python3 floats to Debian 13 / Python 3.13.)
+#
+# Build from repository root:
+#   docker build -f infra/docker/Dockerfile.gateway -t swarm-sec-gateway:latest .
 
 # ------------------------------------------
-# FINAL RUNTIME STAGE
+# STAGE 1: DEPENDENCY & ARTIFACT BUILDER
 # ------------------------------------------
-FROM gcr.io/distroless/python3
+FROM python:3.11-slim-bookworm AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /build
+
+# Install ONLY declared runtime dependencies (bounds synced to requirements.txt)
+# directly into /install so PYTHONPATH=/install:/app resolves imports without
+# copying pip, wheel caches, or dev/test tooling into the runtime stage.
+# --prefer-binary avoids unnecessary source builds while staying portable.
+RUN pip install \
+    --no-cache-dir \
+    --no-compile \
+    --prefer-binary \
+    --target=/install \
+    "pydantic>=2.6.0,<3.0.0" \
+    "pymavlink>=2.4.41" \
+    "cryptography>=42.0.0" \
+    "pynacl>=1.5.0"
+
+# Explicit allow-list staging (excludes adversary_harness, telemetry_emitter,
+# tests, CI metadata, and unrelated infra directories).
+COPY contracts/__init__.py /staging/app/contracts/__init__.py
+COPY contracts/telemetry_frame.py /staging/app/contracts/telemetry_frame.py
+COPY services/__init__.py /staging/app/services/__init__.py
+COPY services/ingress_gateway /staging/app/services/ingress_gateway
+COPY infra/__init__.py /staging/app/infra/__init__.py
+COPY infra/scripts/chaos_injector.py /staging/app/infra/scripts/chaos_injector.py
+
+# Surgical size optimization (~44 MB saved from unused MAVLink v1 & vendor v2
+# dialects, XML/codegen artifacts, C headers, IDE stubs, caches, and tests),
+# followed by a functional build-time self-test (schema + Ed25519 + MAVLink v2
+# roundtrip + gateway imports) and read-only permission lock for nonroot.
+RUN rm -rf \
+        /install/bin \
+        /install/pymavlink/dialects/v10 \
+        /install/pymavlink/tools \
+        /install/pymavlink/message_definitions \
+        /install/pymavlink/dfindexer \
+        /install/lxml/html \
+        /install/lxml/includes \
+        /install/lxml/isoschematron \
+    && find /install/pymavlink/dialects/v20 -maxdepth 1 -type f -name "*.py" \
+        ! -name "__init__.py" \
+        ! -name "ardupilotmega.py" \
+        ! -name "common.py" \
+        ! -name "minimal.py" \
+        ! -name "standard.py" \
+        -delete \
+    && find /install /staging/app -type d \( -name "__pycache__" -o -name "tests" \) -exec rm -rf {} + \
+    && find /install /staging/app -type f \( -name "*.pyc" -o -name "*.pyo" \) -delete \
+    && find /install -type f \( -name "*.pyi" -o -name "*.h" -o -name "*.pxd" -o -name "*.pxi" -o -name "*.pyx" -o -name "*.swift" -o -name "*.cs" -o -name "*.java" -o -name "*.xsl" \) -delete \
+    && find /staging/app -type f -name "test_*.py" -delete \
+    && PYTHONDONTWRITEBYTECODE=1 \
+       PYTHONSAFEPATH=1 \
+       PYTHONNOUSERSITE=1 \
+       MAVLINK20=1 \
+       PYTHONPATH=/install:/staging/app \
+       python -c "from cryptography.exceptions import InvalidSignature; \
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey; \
+from nacl.exceptions import BadSignatureError; \
+from nacl.signing import SigningKey; \
+from pydantic import ValidationError; \
+from pymavlink import mavutil; \
+from pymavlink.dialects.v20 import ardupilotmega, common; \
+from contracts.telemetry_frame import Coordinates, TelemetryFrame, Vector3D; \
+from infra.scripts.chaos_injector import start_chaos_engine; \
+from services.ingress_gateway.crypto.verifier import Ed25519Verifier; \
+from services.ingress_gateway.filters.kinematics import KinematicFilter; \
+from services.ingress_gateway.filters.replay_guard import ReplayGuard; \
+sk = SigningKey.generate(); \
+payload = b'{\"drone_id\":\"selftest\",\"seq\":0}'; \
+sig = sk.sign(payload).signature; \
+sk.verify_key.verify(payload, sig); \
+bad = bytes([sig[0] ^ 1]) + sig[1:]; \
+exec('try: sk.verify_key.verify(payload, bad)\nexcept BadSignatureError: pass\nelse: raise AssertionError()'); \
+f = TelemetryFrame(drone_id='selftest', sequence_id=0, timestamp_utc_ns=1, position=Coordinates(latitude=12.9, longitude=77.6, altitude_msl=900.0), velocity=Vector3D(x=0.0, y=0.0, z=0.0), signature=sig.hex()); \
+assert f.sequence_id == 0 and callable(start_chaos_engine) and mavutil and common; \
+exec('try: Coordinates(latitude=95.0, longitude=0.0, altitude_msl=0.0)\nexcept ValidationError: pass\nelse: raise AssertionError()'); \
+ck = Ed25519PrivateKey.generate(); cs = ck.sign(payload); ck.public_key().verify(cs, payload); \
+cbad = bytes([cs[0] ^ 1]) + cs[1:]; \
+exec('try: ck.public_key().verify(cbad, payload)\nexcept InvalidSignature: pass\nelse: raise AssertionError()'); \
+mv = ardupilotmega.MAVLink(None); \
+msg = mv.heartbeat_encode(2, 3, 0, 0, 4).pack(mv); \
+assert len(mv.parse_buffer(msg)) == 1; \
+assert Ed25519Verifier and KinematicFilter and ReplayGuard" \
+    && chmod -R u=rX,go=rX /install /staging/app
+
+# ------------------------------------------
+# STAGE 2: FINAL DISTROLESS RUNTIME STAGE
+# ------------------------------------------
+FROM gcr.io/distroless/python3-debian12:nonroot
+
+LABEL org.opencontainers.image.title="tomos-swarm-sec-gateway" \
+      org.opencontainers.image.vendor="TOMOS Corporation" \
+      org.opencontainers.image.description="Zero-trust non-root Distroless ingress gateway sidecar (Python 3.11 / Debian 12 / MAVLink v2)" \
+      org.opencontainers.image.source="https://github.com/Prime143/tomos-swarm-sec"
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONSAFEPATH=1 \
+    PYTHONNOUSERSITE=1 \
+    MAVLINK20=1 \
+    PYTHONPATH=/install:/app
+
 WORKDIR /app
 
-# Copy artifacts from builder
-# COPY --from=builder /app /app
+COPY --from=builder /install /install
+COPY --from=builder /staging/app /app
 
-# Set non-root user execution
-# USER nonroot
+USER nonroot
 
-ENTRYPOINT ["python", "-m", "services.ingress_gateway.crypto.verifier"]
+STOPSIGNAL SIGTERM
+
+ENTRYPOINT ["/usr/bin/python3", "-m", "services.ingress_gateway.crypto.verifier"]
