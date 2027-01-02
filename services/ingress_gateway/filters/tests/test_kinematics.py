@@ -126,3 +126,99 @@ def test_microbenchmark_under_half_millisecond_per_frame() -> None:
         assert kf.evaluate_kinematics(frame) is True
     elapsed_ms = (time.perf_counter_ns() - start_ns) / 1_000_000.0
     assert (elapsed_ms / len(frames)) < 0.5
+
+
+def test_blocks_microtick_creep_giant_timestamps_and_malformed_inputs() -> None:
+    kf = KinematicFilter(max_velocity_mps=35.0, max_descent_mps=8.0, gps_noise_margin_m=2.0)
+    t0 = 1_700_000_000_000_000_000
+
+    # H5 regression: 1ns steps moving 1.5m/frame must not accumulate free noise margin
+    assert kf.evaluate_kinematics(_make_frame(drone_id="CREEP", ts_ns=t0, lat=18.5204)) is True
+    dlat_1_5m = 1.5 / 111_320.0
+    assert (
+        kf.evaluate_kinematics(
+            _make_frame(drone_id="CREEP", ts_ns=t0 + 1, lat=18.5204 + dlat_1_5m)
+        )
+        is True
+    )
+    assert (
+        kf.evaluate_kinematics(
+            _make_frame(drone_id="CREEP", ts_ns=t0 + 2, lat=18.5204 + (2.0 * dlat_1_5m))
+        )
+        is False
+    )
+
+    # Antimeridian crossing (~22m valid step vs ~100km spoof)
+    assert kf.evaluate_kinematics(_make_frame(drone_id="IDL", ts_ns=t0, lon=179.9999)) is True
+    assert (
+        kf.evaluate_kinematics(
+            _make_frame(drone_id="IDL", ts_ns=t0 + 1_000_000_000, lon=-179.9999)
+        )
+        is True
+    )
+    assert (
+        kf.evaluate_kinematics(
+            _make_frame(drone_id="IDL", ts_ns=t0 + 2_000_000_000, lon=-179.0)
+        )
+        is False
+    )
+
+    # Giant / future-overflow timestamps & malformed construct fields fail closed
+    assert kf.evaluate_kinematics(_make_frame(drone_id="BIG", ts_ns=10**318)) is False
+    assert kf.evaluate_kinematics(_make_frame(drone_id="FUTURE", ts_ns=5_000_000_000_000_000_000)) is False
+
+    bad_bool_lat = TelemetryFrame.model_construct(
+        drone_id="BOOL-1",
+        sequence_id=1,
+        timestamp_utc_ns=t0,
+        position=Coordinates.model_construct(latitude=True, longitude=73.8, altitude_msl=100.0),
+        velocity=Vector3D(x=0.0, y=0.0, z=0.0),
+        signature="00" * 64,
+    )
+    bad_none_id = TelemetryFrame.model_construct(
+        drone_id=None,
+        sequence_id=1,
+        timestamp_utc_ns=t0,
+        position=Coordinates(latitude=18.5, longitude=73.8, altitude_msl=100.0),
+        velocity=Vector3D(x=0.0, y=0.0, z=0.0),
+        signature="00" * 64,
+    )
+    assert kf.evaluate_kinematics(bad_bool_lat) is False
+    assert kf.evaluate_kinematics(bad_none_id) is False
+    assert kf.evaluate_kinematics(_make_frame(drone_id="X" * 65, ts_ns=t0)) is False
+
+    with pytest.raises(ValueError):
+        KinematicFilter(max_velocity_mps=True)
+    with pytest.raises(ValueError):
+        KinematicFilter(gps_noise_margin_m=False)
+    with pytest.raises(ValueError):
+        KinematicFilter(max_tracked_drones=True)
+
+    # Massive integer fields (int >= 10**309) must fail closed without OverflowError
+    huge_alt = TelemetryFrame.model_construct(
+        drone_id="HUGE-ALT",
+        sequence_id=1,
+        timestamp_utc_ns=t0,
+        position=Coordinates.model_construct(latitude=18.5, longitude=73.8, altitude_msl=10**400),
+        velocity=Vector3D(x=0.0, y=0.0, z=0.0),
+        signature="00" * 64,
+    )
+    huge_vel = TelemetryFrame.model_construct(
+        drone_id="HUGE-VEL",
+        sequence_id=1,
+        timestamp_utc_ns=t0,
+        position=Coordinates(latitude=18.5, longitude=73.8, altitude_msl=100.0),
+        velocity=Vector3D.model_construct(x=10**400, y=0.0, z=0.0),
+        signature="00" * 64,
+    )
+    assert kf.evaluate_kinematics(huge_alt) is False
+    assert kf.evaluate_kinematics(huge_vel) is False
+
+    # Rejected packet must not refresh LRU position ahead of active drones
+    lru_kf = KinematicFilter(max_tracked_drones=2)
+    assert lru_kf.evaluate_kinematics(_make_frame(drone_id="D-OLD", ts_ns=t0)) is True
+    assert lru_kf.evaluate_kinematics(_make_frame(drone_id="D-ACT", ts_ns=t0)) is True
+    assert lru_kf.evaluate_kinematics(_make_frame(drone_id="D-OLD", ts_ns=t0, lat=19.0)) is False
+    assert lru_kf.evaluate_kinematics(_make_frame(drone_id="D-NEW", ts_ns=t0)) is True
+    assert "D-ACT" in lru_kf._drones and "D-NEW" in lru_kf._drones
+
