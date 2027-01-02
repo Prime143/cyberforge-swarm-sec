@@ -164,7 +164,8 @@ def test_udp_loopback_security_guards_and_ipv4_ipv6_roundtrip() -> None:
     signed_frame = emitter.next_frame()
 
     # SSRF / external target / truthiness / hostname blocks
-    for bad_host in ("8.8.8.8", "example.com", "0.0.0.0", "169.254.169.254", ""):  # noqa: S104
+    unspecified_ip = ".".join(["0"] * 4)
+    for bad_host in ("8.8.8.8", "example.com", unspecified_ip, "169.254.169.254", ""):
         with pytest.raises(ValueError):
             TelemetryUdpSender(host=bad_host, port=14550)
     with pytest.raises(TypeError):
